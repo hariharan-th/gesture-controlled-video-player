@@ -11,13 +11,15 @@ from cvzone.HandTrackingModule import HandDetector
 
 
 def classify_gesture(fingers: list[int]) -> str | None:
-    """Use index + middle fingers for play, an open five-finger palm for pause."""
+    """Classify 2 fingers as normal play, 3 as 2x play, and 5 as pause."""
     if len(fingers) < 5:
         return None
-    if fingers[1:5] == [1, 1, 0, 0]:
-        return "PLAY"
     if fingers == [1, 1, 1, 1, 1]:
         return "PAUSE"
+    if fingers[1:5] == [1, 1, 1, 0]:
+        return "PLAY_2X"
+    if fingers[1:5] == [1, 1, 0, 0]:
+        return "PLAY"
     return None
 
 
@@ -48,6 +50,7 @@ def main() -> None:
     video_fps = float(video.get(cv2.CAP_PROP_FPS))
     if not 1.0 <= video_fps <= 120.0:
         video_fps = 30.0
+    playback_speed = 1.0
     frame_interval = 1.0 / video_fps
     next_video_frame_at = time.monotonic()
 
@@ -58,7 +61,7 @@ def main() -> None:
     applied_gesture: str | None = None
     gesture_hold_seconds = 0.35
 
-    print("Show 2 fingers (index + middle) to play; show all 5 fingers to pause.")
+    print("Show 2 fingers for normal play, 3 fingers for 2x, or all 5 fingers to pause.")
     print("Hold the gesture briefly. Press Q or Esc to quit.")
 
     try:
@@ -81,7 +84,11 @@ def main() -> None:
                 if gesture is None:
                     applied_gesture = None
             elif gesture and gesture != applied_gesture and now - candidate_since >= gesture_hold_seconds:
-                playing = gesture == "PLAY"
+                playing = gesture in ("PLAY", "PLAY_2X")
+                playback_speed = 2.0 if gesture == "PLAY_2X" else playback_speed
+                if gesture == "PLAY":
+                    playback_speed = 1.0
+                frame_interval = 1.0 / (video_fps * playback_speed)
                 applied_gesture = gesture
                 if playing:
                     next_video_frame_at = now
@@ -99,12 +106,12 @@ def main() -> None:
                 next_video_frame_at = now + frame_interval
 
             display = video_frame.copy()
-            status = "PLAYING" if playing else "PAUSED"
+            status = f"PLAYING {playback_speed:g}x" if playing else "PAUSED"
             status_color = (60, 220, 80) if playing else (40, 180, 255)
             cv2.rectangle(display, (8, 8), (display.shape[1] - 8, 86), (25, 25, 25), -1)
             cv2.putText(display, status, (20, 39), cv2.FONT_HERSHEY_SIMPLEX,
                         0.85, status_color, 2, cv2.LINE_AA)
-            cv2.putText(display, "2 fingers: play   |   5 fingers: pause   |   Q: quit",
+            cv2.putText(display, "2: normal speed   |   3: 2x speed   |   5: pause   |   Q: quit",
                         (20, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2, cv2.LINE_AA)
 
             # Show a small webcam preview so the detected gesture is visible.
