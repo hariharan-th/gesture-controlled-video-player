@@ -88,22 +88,24 @@ def main() -> None:
                 playback_speed = 2.0 if gesture == "PLAY_2X" else playback_speed
                 if gesture == "PLAY":
                     playback_speed = 1.0
-                frame_interval = 1.0 / (video_fps * playback_speed)
                 applied_gesture = gesture
                 if playing:
                     next_video_frame_at = now
 
             if playing and now >= next_video_frame_at:
-                ok, next_frame = video.read()
-                if ok:
-                    video_frame = next_frame
-                else:
-                    # Loop the video when it reaches the end.
-                    video.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                # Keep the video clock at its original frame rate. At 2x,
+                # skip every other frame. Catch up if webcam processing is slow.
+                elapsed_ticks = 1 + int((now - next_video_frame_at) / frame_interval)
+                frames_to_advance = elapsed_ticks * int(playback_speed)
+                for _ in range(frames_to_advance):
                     ok, next_frame = video.read()
+                    if not ok:
+                        # Loop the video when it reaches the end.
+                        video.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                        ok, next_frame = video.read()
                     if ok:
                         video_frame = next_frame
-                next_video_frame_at = now + frame_interval
+                next_video_frame_at += elapsed_ticks * frame_interval
 
             display = video_frame.copy()
             status = f"PLAYING {playback_speed:g}x" if playing else "PAUSED"
