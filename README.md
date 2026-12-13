@@ -46,6 +46,8 @@ Press **Q** or **Esc** to quit. Close other apps that may be using the webcam if
 
 OpenCV reads the video and webcam frames. `cvzone` uses MediaPipe hand landmarks to recognize the finger pose. The app waits for a gesture to remain stable briefly, then plays at 1x or 2x speed, or pauses the local video.
 
+At 2x speed, the player advances through video frames twice as fast by skipping intermediate frames. It accounts for elapsed time when webcam processing runs slowly, so playback can catch up instead of being limited to one video frame per webcam update.
+
 ## Project scope
 
 This version focuses on simple local video playback controls. It does not add a VLC or HEVC-specific backend.
