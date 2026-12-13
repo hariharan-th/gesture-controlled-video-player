@@ -6,10 +6,11 @@ A small Python project that uses a webcam to control a local video with hand ges
 
 | Gesture | Action |
 | --- | --- |
-| Raise index and middle fingers (2 fingers) | Play |
+| Raise index and middle fingers (2 fingers) | Play at normal speed (1x) |
+| Raise index, middle, and ring fingers (3 fingers) | Play at 2x speed |
 | Raise all 5 fingers | Pause |
 
-Hold the gesture briefly for it to register. The app shows a small webcam preview so you can see what the hand tracker detects. The video plays at its recorded frame rate and loops when it reaches the end.
+Hold the gesture briefly for it to register. The app shows a small webcam preview so you can see what the hand tracker detects. The video loops when it reaches the end. Use 2 fingers to return to normal speed after using 2x.
 
 ## Requirements
 
@@ -43,7 +44,7 @@ Press **Q** or **Esc** to quit. Close other apps that may be using the webcam if
 
 ## How it works
 
-OpenCV reads the video and webcam frames. `cvzone` uses MediaPipe hand landmarks to recognize the finger pose. The app waits for a gesture to remain stable briefly, then plays or pauses the local video.
+OpenCV reads the video and webcam frames. `cvzone` uses MediaPipe hand landmarks to recognize the finger pose. The app waits for a gesture to remain stable briefly, then plays at 1x or 2x speed, or pauses the local video.
 
 ## Project scope
 
